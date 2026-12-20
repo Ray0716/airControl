@@ -1,149 +1,76 @@
-<br/>
 <div align="center">
-<a href="h[ttps://github.com/ShaanCoding/makeread.me](https://github.com/Ray0716/teenhacks-2025)">
-<img src="logo.png" alt="Logo" width="200" height=auto>
-</a>
-<h1 align="center">AirControl</h3>
-<p align="center">
-Use your computer like you use an Apple Vision Pro!
-<br/>
-<br/>
-
-<img src="airControlDemo.gif" height=320 width=auto>
-
-<br/>
-<br/>
-<a href="https://vimeo.com/1046241035?share=copy">View Demo .</a>  
-
-</p>
+  <img src="logo.png" alt="AirControl logo" width="200">
+  <h1>AirControl</h1>
+  <p>Control your computer with hand gestures through a webcam, inspired by how the Apple Vision Pro handles input.</p>
+  <img src="airControlDemo.gif" alt="AirControl demo" height="320">
+  <br><br>
+  <a href="https://vimeo.com/1046241035?share=copy">Watch the full demo</a>
 </div>
 
+## About
 
+The Apple Vision Pro popularized controlling an interface with hand gestures instead of a mouse. AirControl brings that style of interaction to ordinary laptops and desktops using only a webcam.
 
-<div align="center">
-  
-![GitHub repo size](https://img.shields.io/github/repo-size/Ray0716/teenhacks-2025?style=for-the-badge&logo=github&logoColor=white&color=teal)
-![GitHub commit activity (branch)](https://img.shields.io/github/commit-activity/t/Ray0716/teenhacks-2025?style=for-the-badge&logo=git&logoColor=white&color=orange)
-![GitHub last commit (branch)](https://img.shields.io/github/last-commit/Ray0716/teenhacks-2025/master?style=for-the-badge&logo=commit&logoColor=white)
-![GitHub top language](https://img.shields.io/github/languages/top/Ray0716/teenhacks-2025?style=for-the-badge&logo=javascript&logoColor=white)
-![GitHub contributors](https://img.shields.io/github/contributors/Ray0716/teenhacks-2025?style=for-the-badge&color=red)
-![GitHub Repo stars](https://img.shields.io/github/stars/Ray0716/teenhacks-2025?style=for-the-badge)
-![Contributors](https://img.shields.io/github/contributors/Ray0716/teenhacks-2025?style=for-the-badge&color=dark-green) ![Issues](https://img.shields.io/github/issues/Ray0716/teenhacks-2025?style=for-the-badge) ![License](https://img.shields.io/github/license/Ray0716/teenhacks-2025?style=for-the-badge)
+It tracks one hand in real time, moves the system cursor with the hand, and turns pinches and a fist into clicks, drags, and a window-overview shortcut. It was also built with accessibility in mind, as an alternative input method for people who cannot comfortably use a mouse or keyboard.
 
-</div>
+**Built with:** Python, OpenCV, MediaPipe Hands, PyAutoGUI
 
-## Table of Contents
+## How it works
 
-- [Table of Contents](#table-of-contents)
-- [About The Project](#about-the-project)
-  - [Built With](#built-with)
-- [Getting Started](#getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Installation](#installation)
-  - [Features](#features)
-  - [Notes](#notes)
-- [Roadmap](#roadmap)
-- [Contributing](#contributing)
-- [License](#license)
-- [Contact](#contact)
-- [Acknowledgments](#acknowledgments)
+1. **Capture:** OpenCV reads frames from the webcam and mirrors them so movement feels natural.
+2. **Hand tracking:** MediaPipe Hands returns 21 3D landmarks for the hand in each frame.
+3. **Cursor control:** The wrist landmark, shifted by a fixed offset, is mapped to screen coordinates. A small deadzone suppresses jitter when the hand is nearly still.
+4. **Gesture detection:** Gestures are rules on landmark geometry. A pinch is detected when the Euclidean distance between two fingertips falls below a threshold. A fist is detected when all four fingertips sit below their middle knuckles. Click and fist triggers are debounced with a 0.5 s timer so one gesture fires one action.
+5. **Actions:** PyAutoGUI sends the mouse and keyboard events to the operating system.
 
-## About The Project
+## Gestures
 
-![Screenshot](demo.png)
+| Gesture | Action |
+|---|---|
+| Move your hand | Move the cursor |
+| Pinch thumb and index finger | Click |
+| Pinch thumb and middle finger (hold) | Press and hold the mouse button to drag; release to drop |
+| Make a fist | Show all open windows (sends `Ctrl+Up`, which is Mission Control on macOS) |
 
-The Apple Vision Pro introduced a novel type of computer-human interaction. Using hand gestures to control user interfaces was a method that was never seen before. This project brings this unique type of user interaction to normal computers, not just VR devices. 
+## Getting started
 
-AirControl is designed to:
+Requires Python 3.11 and a webcam. Tested with MediaPipe 0.10.20.
 
-- Introduce hand gesture recgonition based user interaction to laptop and desktop computers
-- Make workflows more efficient 
-- Improve accesibility for people who are not able to use mouses/keyboards
+```sh
+git clone https://github.com/Ray0716/airControl.git
+cd airControl
+python -m venv myenv
+source myenv/bin/activate        # Windows: myenv\Scripts\activate
+pip install -r requirements.txt
+python handGestureTest.py
+```
 
+Press `Esc` in the camera window to quit. On macOS you must grant your terminal Camera and Accessibility permissions (System Settings, Privacy & Security) so the program can see the camera and control the cursor.
 
-### Built With
+`webcamTest.py` is a minimal script that only opens the camera, which is useful for checking that your webcam works before running AirControl.
 
-This project was built with the following technologies:
+### Tips
 
-* Python
-* pyautogui
-* opencv
-* mediapipe
+- Keep your whole hand visible, with your palm facing the camera.
+- Pinches register more reliably if you rotate your hand slightly to the left (to the right for your left hand).
+- The cursor offset is tuned for the right hand. For the left hand, change the x offset in `handGestureTest.py` from `-0.1` to `0.1`.
 
-## Getting Started
+## Limitations
 
-Below are instructions on how to run this project locally.
+AirControl is a prototype, and these are its known weaknesses:
 
+- **Fixed thresholds.** Pinch and fist detection use hand-tuned constants measured in normalized image units. They do not account for hand size or distance from the camera, so a gesture that works at one distance may fail at another.
+- **Orientation sensitivity.** The distance-based rules were tuned for a palm facing the camera and degrade as the hand rotates.
+- **No quantitative evaluation yet.** I have not measured recognition accuracy, latency, or how it compares to a mouse in speed, errors, or fatigue.
+- **Platform assumptions.** The fist shortcut is macOS-specific, and the cursor offset is hand-specific.
 
-### Installation
+## Next steps
 
-Please follow the following steps for successful installation:
-
-1. **Clone the Repository:** Get started by cloning the repository to your local machine.
-
-   ```
-   https://github.com/Ray0716/teenhacks-2025
-   ```
-
-2. **Initialize virtual environment:** Please run this command :
-
-   ```sh
-   python -m venv myenv
-
-   ```
-
-3. **Activate venv:** Run this command :
-
-   ```sh
-   source myenv/bin/activate
-   ```
-
-4. **Install packages:**
-
-   - Run the following:
-     ```sh
-     pip install opencv-python && pip install pyautogui && pip install medaipipe
-     ```
-
-
-   Now, your AirControl App should be successfully up and running!
-
-
-### Features
-
-* Wave hand to move cursor
-* Pinch with thumb and index finger to click mouse
-* Pinch & Drag with thumb and middle finger to drag mouse
-* Make fist to show all applications
-
-### Notes
-
-* When using this version of AirControl, **make sure your entire hand is visible to the camera and is oriented orthagonally to the camera**. (eg, it should see your palm clearly).
-* When makign pinching gestures, sometimes rotating you hand slightly to the left helps. (to the right if you are using your left hand)
-* If you are using your left hand, **set the x-offset to 0.1 instead of -0.1**. 
-
-## Roadmap
-
-The roadmap includes both completed and future goals. Here&#39;s what we have accomplished and looking forward to:
-
-- [x] stuff
-- [ ] not stuff
-
-We continue our commitment to improving and expanding the capabilities of makeread.me to provide an efficient and seamless AirControl experience to our users.
-
-See the [open issues](https://github.com/Ray0716/teenhacks-2025/issues) for a full list of proposed features (and known issues).
-
-## Contributing
-
-Contributions are what make the open source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
-
-If you have a suggestion that would make this better, please fork the repo and create a pull request. You can also simply open an issue with the tag &quot;enhancement&quot;.
-Don&#39;t forget to give the project a star! Thanks again!
+- Normalize pinch distance by palm size so thresholds hold across distances and users.
+- Replace hand-set thresholds with a calibration step, or a learned gesture classifier.
+- Run a small user study that compares gesture control to a mouse on pointing and clicking tasks, measuring completion time, error rate, and arm fatigue.
+- Make gestures and their actions configurable.
 
 ## License
 
-Distributed under the Mozilla Public License 2.0 License. See [Mozilla Public License 2.0 License](https://github.com/ShaanCoding/makeread.me/blob/main/LICENSE.md) for more information.
-
-## Contact
-
-If you have any questions or suggestions, feel free to reach out to us:
+Distributed under the MIT License. See [LICENSE](LICENSE).

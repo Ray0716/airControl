@@ -1,6 +1,11 @@
 import cv2
 import mediapipe as mp
 import pyautogui
+
+pyautogui.PAUSE = 0          # Removes the default 100ms freeze on every moveTo()
+pyautogui.FAILSAFE = False   # Optional: stops crashes if cursor hits screen corners
+max_num_hands = 1
+model_complexity = 0
 import time
 import threading
 
@@ -12,6 +17,10 @@ hands = mp_hands.Hands(min_detection_confidence=0.7, min_tracking_confidence=0.7
 mp_drawing = mp.solutions.drawing_utils
 
 cap = cv2.VideoCapture(0)  # Use the default webcam
+
+# flip video feed upside down
+
+
 
 # Get screen dimensions
 screen_width, screen_height = pyautogui.size()
@@ -43,7 +52,7 @@ def is_pinch_index_finger(landmarks):
     distance = ((thumb_tip.x - index_tip.x) ** 2 + (thumb_tip.y - index_tip.y) ** 2 + (thumb_tip.z - index_tip.z) ** 2) ** 0.5
 
     # Define a threshold for the pinch (this value may need to be adjusted)
-    pinch_threshold = 0.1
+    pinch_threshold = 0.2
 
     # Return True if the distance between the thumb and index tip is smaller than the threshold
     
@@ -139,6 +148,10 @@ while cap.isOpened():
     
     # Flip the frame horizontally for a natural selfie view
     frame = cv2.flip(frame, 1)
+    #Flip the frame vertically because my webcam is installed upside down
+    #frame = cv2.flip(frame, 0)
+    # COMMENT THE ABOVE LINE if you are not Ray!! 
+
     h, w, _ = frame.shape  # Get dimensions of the frame
     
     # Convert the image to RGB for MediaPipe
